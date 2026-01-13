@@ -18,6 +18,10 @@ const posts = [
 ];
 let refreshTokens = [];
 
+app.get("/posts", authenticateToken, async (req, res) => {
+  res.json(posts.filter((post) => post.username === req.user.name));
+});
+
 app.post("/token", async (req, res) => {
   const refreshToken = req.body.token;
   // console.log(refreshToken);
@@ -43,10 +47,12 @@ app.post("/login", async (req, res) => {
     refreshToken: refreshToken,
   });
 });
+
 app.delete("/logout", async (req, res) => {
   refreshTokens = refreshTokens.filter((token) => token != req.body.token);
   res.sendStatus(204);
 });
+
 function generateAccessToken(user) {
   return jwt.sign(user, process.env.ACCESS_TOKEN_SECRET, { expiresIn: "15s" });
 }
