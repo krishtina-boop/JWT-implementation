@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Document</title>
+  </head>
+  <body>
+    <form id="login-form">
+      <label for="name">Name: </label>
+      <input type="text" id="name" name="name" />
+      <label for="pass">Password: </label>
+      <input type="password" name="pass" id="pass" />
+      <button type="submit" id="submit-btn">Submit</button>
+    </form>
+  </body>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      document
+        .getElementById("login-form")
+        .addEventListener("submit", async function (e) {
+          e.preventDefault();
+          const username = document.getElementById("name").value;
+          const password = document.getElementById("pass").value;
+
+          //debugging
+          try {
+            const response = await fetch("/", {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+              },
+              credentials: "include",
+              body: JSON.stringify({ username, password }),
+            });
+
+            
+
+            if (!response.ok) {
+              console.log("login failed", response);
+              return;
+            }
+
+            const data = await response.json();
+            const accessToken = data.accessToken;
+           // console.log(accessToken);
+
+            const postReq = await fetch("/posts", {
+              method: "GET",
+              headers: {
+                Authorization: `Bearer ${accessToken}`,
+              },
+            });
+
+            const posts = await postReq.json();
+            console.log("posts  include",posts);
+          } catch (error) {}
+        });
+    });
+  </script>
+</html>
